@@ -1,0 +1,58 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Modifier' if product else 'Ajouter' }} Produit — Admin{% endblock %}
+{% block page_title %}{{ 'Modifier' if product else 'Ajouter' }} un Produit{% endblock %}
+
+{% block content %}
+<div class="form-card">
+  <form method="post" enctype="multipart/form-data" class="admin-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Nom du produit *</label>
+        <input type="text" name="name" required value="{{ product.name if product else '' }}" placeholder="Ex: Ballon de Football Pro">
+      </div>
+      <div class="form-group">
+        <label>Marque</label>
+        <input type="text" name="brand" value="{{ product.brand if product else '' }}" placeholder="Nike, Adidas...">
+      </div>
+      <div class="form-group">
+        <label>Prix (€) *</label>
+        <input type="number" name="price" step="0.01" required value="{{ product.price if product else '' }}" placeholder="0.00">
+      </div>
+      <div class="form-group">
+        <label>Stock *</label>
+        <input type="number" name="stock" required value="{{ product.stock if product else '0' }}" min="0">
+      </div>
+      <div class="form-group">
+        <label>Catégorie *</label>
+        <select name="category_id" required>
+          <option value="">-- Choisir --</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if product and product.category_id == cat.id %}selected{% endif %}>
+              {{ cat.icon }} {{ cat.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>URL Image</label>
+        <input type="text" name="image_url" value="{{ product.image_url if product else '' }}"
+               placeholder="https://... ou laisser vide">
+      </div>
+      <div class="form-group full-width">
+        <label>Description</label>
+        <textarea name="description" rows="4" placeholder="Description détaillée du produit...">{{ product.description if product else '' }}</textarea>
+      </div>
+      <div class="form-group">
+        <label>Image fichier (optionnel)</label>
+        <input type="file" name="image_file" accept="image/*">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn btn-primary btn-lg">
+        <i class="fas fa-save"></i> {{ 'Mettre à jour' if product else 'Créer le produit' }}
+      </button>
+      <a href="{{ url_for('admin_products') }}" class="btn btn-ghost btn-lg">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

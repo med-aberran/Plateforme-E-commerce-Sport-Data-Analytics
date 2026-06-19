@@ -1,0 +1,42 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Catégories — Admin{% endblock %}
+{% block page_title %}Gestion des Catégories{% endblock %}
+
+{% block content %}
+<div class="admin-split">
+  <div class="form-card">
+    <h3>Ajouter une catégorie</h3>
+    <form method="post" action="{{ url_for('admin_add_category') }}" class="admin-form">
+      <div class="form-group">
+        <label>Nom *</label>
+        <input type="text" name="name" required placeholder="Ex: Boxe">
+      </div>
+      <div class="form-group">
+        <label>Emoji / Icône</label>
+        <input type="text" name="icon" placeholder="🥊" maxlength="5">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea name="description" rows="3" placeholder="Description de la catégorie"></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary w-full"><i class="fas fa-plus"></i> Créer</button>
+    </form>
+  </div>
+
+  <div class="categories-list-admin">
+    <h3>Catégories existantes ({{ categories|length }})</h3>
+    <div class="cat-admin-grid">
+      {% for cat in categories %}
+      <div class="cat-admin-card">
+        <div class="cat-admin-icon">{{ cat.icon }}</div>
+        <div class="cat-admin-info">
+          <strong>{{ cat.name }}</strong>
+          <span>{{ cat.products|length }} produits</span>
+          {% if cat.description %}<small>{{ cat.description[:60] }}...</small>{% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}ABR_STORE{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-container">
+    <a href="{{ url_for('index') }}" class="nav-logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">ABR<span class="logo-accent">_STORE</span></span>
+    </a>
+
+    <div class="nav-search">
+      <div class="search-wrapper">
+        <input type="text" id="navSearch" placeholder="Rechercher un produit sport..." autocomplete="off">
+        <button onclick="submitSearch()"><i class="fas fa-search"></i></button>
+        <div class="search-dropdown" id="searchDropdown"></div>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <a href="{{ url_for('products') }}" class="nav-link"><i class="fas fa-store"></i> Boutique</a>
+
+      {% if session.get('user_id') %}
+        {% if session.get('is_admin') %}
+          <a href="{{ url_for('admin_dashboard') }}" class="nav-link admin-link">
+            <i class="fas fa-chart-line"></i> Admin
+          </a>
+        {% endif %}
+        <a href="{{ url_for('my_orders') }}" class="nav-link"><i class="fas fa-box"></i></a>
+        <a href="{{ url_for('logout') }}" class="nav-link"><i class="fas fa-sign-out-alt"></i></a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="nav-link"><i class="fas fa-user"></i> Connexion</a>
+      {% endif %}
+
+      <a href="{{ url_for('cart') }}" class="cart-btn">
+        <i class="fas fa-shopping-cart"></i>
+        <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- FLASH MESSAGES -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-container">
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category }}">
+          <i class="fas {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-circle{% else %}fa-info-circle{% endif %}"></i>
+          {{ message }}
+          <button onclick="this.parentElement.remove()">×</button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- MAIN CONTENT -->
+<main>{% block content %}{% endblock %}</main>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <div class="footer-logo">⚡ ABR<span>_STORE</span></div>
+      <p>La référence du sport en ligne.<br>Équipez-vous pour la performance.</p>
+      <div class="social-links">
+        <a href="https://www.instagram.com/ab_mohamed_21?igsh=bWh0d2QwaWhsdzF1"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-youtube"></i></a>
+      </div>
+    </div>
+    <div class="footer-links">
+      <h4>Navigation</h4>
+      <a href="{{ url_for('index') }}">Accueil</a>
+      <a href="{{ url_for('products') }}">Catalogue</a>
+      <a href="{{ url_for('cart') }}">Panier</a>
+    </div>
+    <div class="footer-links">
+      <h4>Catégories</h4>
+      <a href="{{ url_for('products', category=1) }}">Football</a>
+      <a href="{{ url_for('products', category=2) }}">Running</a>
+      <a href="{{ url_for('products', category=5) }}">Fitness</a>
+      <a href="{{ url_for('products', category=7) }}">Cyclisme</a>
+    </div>
+    <div class="footer-links">
+      <h4>Compte</h4>
+      {% if session.get('user_id') %}
+        <a href="{{ url_for('my_orders') }}">Mes commandes</a>
+        <a href="{{ url_for('logout') }}">Déconnexion</a>
+      {% else %}
+        <a href="{{ url_for('login') }}">Connexion</a>
+        <a href="{{ url_for('register') }}">Inscription</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 ABR_STORE — Tous droits réservés</p>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Mon Panier — ABR_STORE{% endblock %}
+{% block content %}
+<div class="page-header"><h1><i class="fas fa-shopping-cart"></i> Mon Panier</h1></div>
+
+{% if items %}
+<div class="cart-layout">
+  <div class="cart-items">
+    {% for item in items %}
+    <div class="cart-item">
+      <div class="cart-item-img">
+        {% if item.product.image_url %}
+          <img src="{{ item.product.image_url }}" alt="{{ item.product.name }}">
+        {% else %}
+          <div class="img-placeholder">🏋️</div>
+        {% endif %}
+      </div>
+      <div class="cart-item-info">
+        <h3><a href="{{ url_for('product_detail', pid=item.product.id) }}">{{ item.product.name }}</a></h3>
+        {% if item.product.brand %}<span class="cart-brand">{{ item.product.brand }}</span>{% endif %}
+        <p class="cart-unit-price">{{ "%.2f"|format(item.product.price) }} € / unité</p>
+      </div>
+      <div class="cart-item-qty">
+        <form action="{{ url_for('update_cart') }}" method="post" class="qty-form">
+          <input type="hidden" name="product_id" value="{{ item.product.id }}">
+          <div class="qty-controls">
+            <button type="button" onclick="updateQty(this, -1)">−</button>
+            <input type="number" name="quantity" value="{{ item.quantity }}" min="0" max="{{ item.product.stock }}"
+                   class="qty-input" onchange="this.form.submit()">
+            <button type="button" onclick="updateQty(this, 1)">+</button>
+          </div>
+        </form>
+      </div>
+      <div class="cart-item-subtotal">{{ "%.2f"|format(item.subtotal) }} €</div>
+      <a href="{{ url_for('remove_from_cart', pid=item.product.id) }}" class="cart-remove">
+        <i class="fas fa-trash"></i>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="cart-summary">
+    <h3>Récapitulatif</h3>
+    <div class="summary-row"><span>Sous-total</span><span>{{ "%.2f"|format(total) }} €</span></div>
+    <div class="summary-row"><span>Livraison</span><span>{% if total >= 60 %}Gratuite 🎉{% else %}4.99 €{% endif %}</span></div>
+    <div class="summary-row total-row">
+      <span>Total</span>
+      <span>{{ "%.2f"|format(total + (0 if total >= 60 else 4.99)) }} €</span>
+    </div>
+    {% if total < 60 %}
+    <p class="free-shipping-hint">Encore {{ "%.2f"|format(60 - total) }} € pour la livraison gratuite !</p>
+    {% endif %}
+    <a href="{{ url_for('checkout') }}" class="btn btn-primary w-full mt-3">
+      <i class="fas fa-lock"></i> Passer commande
+    </a>
+    <a href="{{ url_for('products') }}" class="btn btn-ghost w-full mt-2">
+      <i class="fas fa-arrow-left"></i> Continuer les achats
+    </a>
+  </div>
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">🛒</div>
+  <h3>Votre panier est vide</h3>
+  <p>Découvrez nos produits sport et ajoutez-en à votre panier.</p>
+  <a href="{{ url_for('products') }}" class="btn btn-primary">Explorer la boutique</a>
+</div>
+{% endif %}
+
+<script>
+function updateQty(btn, delta) {
+  const form = btn.closest('form');
+  const input = form.querySelector('.qty-input');
+  input.value = Math.max(0, parseInt(input.value) + delta);
+  form.submit();
+}
+</script>
+{% endblock %}

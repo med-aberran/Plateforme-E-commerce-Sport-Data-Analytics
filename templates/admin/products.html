@@ -1,0 +1,67 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Produits — Admin{% endblock %}
+{% block page_title %}Gestion des Produits{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <div class="toolbar-left">
+    <span class="total-badge">{{ products|length }} produits</span>
+  </div>
+  <a href="{{ url_for('admin_add_product') }}" class="btn btn-primary">
+    <i class="fas fa-plus"></i> Ajouter un produit
+  </a>
+</div>
+
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Image</th>
+        <th>Nom</th>
+        <th>Catégorie</th>
+        <th>Marque</th>
+        <th>Prix</th>
+        <th>Stock</th>
+        <th>Statut</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in products %}
+      <tr class="{% if not p.is_active %}row-inactive{% endif %}">
+        <td>
+          {% if p.image_url %}
+            <img src="{{ p.image_url }}" alt="{{ p.name }}" class="table-thumb">
+          {% else %}
+            <div class="table-thumb-placeholder">🏋️</div>
+          {% endif %}
+        </td>
+        <td><strong>{{ p.name }}</strong></td>
+        <td>{{ p.category.name if p.category else '—' }}</td>
+        <td>{{ p.brand or '—' }}</td>
+        <td><span class="price-badge">{{ "%.2f"|format(p.price) }} €</span></td>
+        <td>
+          <span class="stock-indicator {% if p.stock == 0 %}out{% elif p.stock < 10 %}low{% else %}ok{% endif %}">
+            {{ p.stock }}
+          </span>
+        </td>
+        <td>
+          <span class="status-dot {% if p.is_active %}active{% else %}inactive{% endif %}">
+            {{ 'Actif' if p.is_active else 'Désactivé' }}
+          </span>
+        </td>
+        <td class="actions-cell">
+          <a href="{{ url_for('admin_edit_product', pid=p.id) }}" class="action-btn edit" title="Modifier">
+            <i class="fas fa-edit"></i>
+          </a>
+          <a href="{{ url_for('admin_delete_product', pid=p.id) }}" class="action-btn delete" title="Désactiver"
+             onclick="return confirm('Désactiver ce produit ?')">
+            <i class="fas fa-trash"></i>
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

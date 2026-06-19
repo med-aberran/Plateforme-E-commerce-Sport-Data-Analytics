@@ -1,0 +1,69 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Commandes — Admin{% endblock %}
+{% block page_title %}Gestion des Commandes{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <span class="total-badge">{{ orders_full|length }} commande(s)</span>
+  <div class="status-filters">
+    <button class="filter-pill active" onclick="filterOrders('all')">Toutes</button>
+    <button class="filter-pill" onclick="filterOrders('pending')">En attente</button>
+    <button class="filter-pill" onclick="filterOrders('confirmed')">Confirmées</button>
+    <button class="filter-pill" onclick="filterOrders('shipped')">Expédiées</button>
+    <button class="filter-pill" onclick="filterOrders('delivered')">Livrées</button>
+  </div>
+</div>
+
+<div class="admin-table-wrap">
+  <table class="admin-table" id="ordersTable">
+    <thead>
+      <tr><th>#</th><th>Client</th><th>Date</th><th>Articles</th><th>Total</th><th>Statut</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for entry in orders_full %}
+      {% set order = entry.order %}
+      {% set items = entry.order_items %}
+      <tr data-status="{{ order['status'] }}">
+        <td><strong>#{{ order['id'] }}</strong></td>
+        <td>
+          <div class="customer-cell">
+            <i class="fas fa-user-circle"></i>
+            {{ order['username'] or 'Anonyme' }}
+          </div>
+        </td>
+        <td>{{ order['created_at'][:16]|replace('T',' ') }}</td>
+        <td>
+          <span class="items-count">{{ items|length }} article(s)</span>
+          <div class="items-mini">
+            {% for item in items[:2] %}
+              <span>{{ item['p_name'][:25] }}{% if item['p_name']|length > 25 %}...{% endif %}</span>
+            {% endfor %}
+          </div>
+        </td>
+        <td><strong class="price-badge">{{ "%.2f"|format(order['total_amount']) }} €</strong></td>
+        <td><span class="status-badge status-{{ order['status'] }}">{{ order['status'] }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('admin_update_order', oid=order['id']) }}" class="inline-form">
+            <select name="status" class="status-select" onchange="this.form.submit()">
+              {% for s in ['pending','confirmed','shipped','delivered','cancelled'] %}
+                <option value="{{ s }}" {% if order['status'] == s %}selected{% endif %}>{{ s }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script>
+function filterOrders(status) {
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('#ordersTable tbody tr').forEach(row => {
+    row.style.display = (status === 'all' || row.dataset.status === status) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Mes Commandes — ABR_STORE{% endblock %}
+{% block content %}
+<div class="page-header">
+  <h1><i class="fas fa-box"></i> Mes Commandes</h1>
+</div>
+{% if orders_full %}
+<div class="orders-list">
+  {% for entry in orders_full %}
+  {% set order = entry.order %}
+  {% set items = entry.order_items %}
+  <div class="order-card">
+    <div class="order-card-header">
+      <div>
+        <span class="order-id">Commande #{{ order['id'] }}</span>
+        <span class="order-date">{{ order['created_at'][:10] }}</span>
+      </div>
+      <span class="status-badge status-{{ order['status'] }}">{{ order['status'] }}</span>
+    </div>
+    <div class="order-card-items">
+      {% for item in items %}
+      <div class="order-item-preview">
+        {% if item['image_url'] %}
+          <img src="{{ item['image_url'] }}" alt="{{ item['p_name'] }}">
+        {% endif %}
+        <span>{{ item['p_name'] }}</span>
+        <span class="item-qty">× {{ item['quantity'] }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="order-card-footer">
+      <span class="order-total"><strong>{{ "%.2f"|format(order['total_amount']) }} €</strong></span>
+      <a href="{{ url_for('order_confirmation', oid=order['id']) }}" class="btn btn-sm btn-ghost">Détails</a>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+  <div class="empty-icon">📦</div>
+  <h3>Aucune commande</h3>
+  <p>Vous n'avez pas encore passé de commande.</p>
+  <a href="{{ url_for('products') }}" class="btn btn-primary">Découvrir la boutique</a>
+</div>
+{% endif %}
+{% endblock %}

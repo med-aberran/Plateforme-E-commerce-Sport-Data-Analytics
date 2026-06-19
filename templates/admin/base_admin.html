@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin — ABR_STORE{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+</head>
+<body class="admin-body">
+
+<div class="admin-layout">
+  <!-- SIDEBAR -->
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <span>⚡</span>
+      <div><div class="logo-main">ABR_STORE</div><div class="logo-sub">Administration</div></div>
+    </div>
+
+    <nav class="admin-nav">
+      <a href="{{ url_for('admin_dashboard') }}" class="admin-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+        <i class="fas fa-tachometer-alt"></i> Tableau de bord
+      </a>
+      <a href="{{ url_for('admin_products') }}" class="admin-nav-item {% if 'product' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-box"></i> Produits
+      </a>
+      <a href="{{ url_for('admin_categories') }}" class="admin-nav-item {% if 'categor' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-tags"></i> Catégories
+      </a>
+      <a href="{{ url_for('admin_orders') }}" class="admin-nav-item {% if 'order' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-shopping-bag"></i> Commandes
+      </a>
+      <a href="{{ url_for('admin_customers') }}" class="admin-nav-item {% if 'customer' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-users"></i> Clients
+      </a>
+      <div class="nav-separator">ANALYTICS</div>
+      <a href="{{ url_for('admin_analytics') }}" class="admin-nav-item {% if 'analytics' in request.endpoint %}active{% endif %}">
+        <i class="fas fa-chart-bar"></i> Analyses & Stats
+      </a>
+    </nav>
+
+    <div class="admin-sidebar-footer">
+      <a href="{{ url_for('index') }}" class="admin-nav-item">
+        <i class="fas fa-store"></i> Voir la boutique
+      </a>
+      <a href="{{ url_for('logout') }}" class="admin-nav-item logout">
+        <i class="fas fa-sign-out-alt"></i> Déconnexion
+      </a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="admin-main">
+    <header class="admin-topbar">
+      <h1 class="admin-page-title">{% block page_title %}Dashboard{% endblock %}</h1>
+      <div class="admin-user">
+        <i class="fas fa-user-shield"></i>
+        <span>{{ session.get('username', 'Admin') }}</span>
+      </div>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <i class="fas fa-info-circle"></i> {{ message }}
+              <button onclick="this.parentElement.remove()">×</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="admin-content">
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

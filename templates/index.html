@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}ABR_STORE — Sport & Performance{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fas fa-bolt"></i> Nouvelle Collection 2026</div>
+    <h1 class="hero-title">
+      Équipez-vous<br>pour la <span class="hero-accent">Performance</span>
+    </h1>
+    <p class="hero-subtitle">Des équipements sport de qualité professionnelle pour tous les niveaux. Football, Running, Tennis, Fitness et bien plus.</p>
+    <div class="hero-ctas">
+      <a href="{{ url_for('products') }}" class="btn btn-primary btn-lg">
+        <i class="fas fa-store"></i> Explorer la boutique
+      </a>
+      <a href="#categories" class="btn btn-outline btn-lg">
+        Voir les catégories
+      </a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="stat-num">20+</span><span class="stat-label">Produits</span></div>
+      <div class="hero-stat"><span class="stat-num">8</span><span class="stat-label">Sports</span></div>
+      <div class="hero-stat"><span class="stat-num">4.8★</span><span class="stat-label">Note moyenne</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-ring ring-1"></div>
+    <div class="hero-ring ring-2"></div>
+    <div class="hero-ring ring-3"></div>
+    <div class="hero-emoji">⚡</div>
+  </div>
+</section>
+
+<!-- BANDEAU AVANTAGES -->
+<div class="benefits-bar">
+  <div class="benefit"><i class="fas fa-shipping-fast"></i><span>Livraison offerte dès 60€</span></div>
+  <div class="benefit"><i class="fas fa-undo"></i><span>Retour 30 jours gratuit</span></div>
+  <div class="benefit"><i class="fas fa-shield-alt"></i><span>Paiement 100% sécurisé</span></div>
+  <div class="benefit"><i class="fas fa-headset"></i><span>Support 7j/7</span></div>
+</div>
+
+<!-- CATÉGORIES -->
+<section class="categories-section" id="categories">
+  <div class="section-header">
+    <h2 class="section-title">Nos <span>Sports</span></h2>
+    <p class="section-sub">Trouvez votre discipline</p>
+  </div>
+  <div class="categories-grid">
+    {% for cat in categories %}
+    <a href="{{ url_for('products', category=cat.id) }}" class="category-card">
+      <div class="cat-icon">{{ cat.icon }}</div>
+      <div class="cat-name">{{ cat.name }}</div>
+      <div class="cat-count">{{ cat.products|length }} produits</div>
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- PRODUITS VEDETTES -->
+<section class="featured-section">
+  <div class="section-header">
+    <h2 class="section-title">Produits <span>Vedettes</span></h2>
+    <a href="{{ url_for('products') }}" class="see-all-link">Voir tout <i class="fas fa-arrow-right"></i></a>
+  </div>
+  <div class="products-grid">
+    {% for product in products %}
+    <div class="product-card" data-aos="fade-up">
+      <div class="product-image-wrap">
+        {% if product.image_url %}
+          <img src="{{ product.image_url }}" alt="{{ product.name }}" class="product-img" loading="lazy">
+        {% else %}
+          <div class="product-img-placeholder">🏋️</div>
+        {% endif %}
+        {% if product.stock < 10 %}
+          <div class="stock-badge">Stock limité</div>
+        {% endif %}
+        <div class="product-overlay">
+          <a href="{{ url_for('product_detail', pid=product.id) }}" class="overlay-btn">
+            <i class="fas fa-eye"></i> Voir
+          </a>
+        </div>
+      </div>
+      <div class="product-info">
+        {% if product.category %}
+          <span class="product-cat">{{ product.category.icon }} {{ product.category.name }}</span>
+        {% endif %}
+        <h3 class="product-name">{{ product.name }}</h3>
+        {% if product.brand %}
+          <span class="product-brand">{{ product.brand }}</span>
+        {% endif %}
+        <div class="product-rating">
+          {% for i in range(5) %}
+            <i class="fas fa-star {% if i < product.rating|int %}active{% endif %}"></i>
+          {% endfor %}
+          <span>({{ product.rating }})</span>
+        </div>
+        <div class="product-footer">
+          <span class="product-price">{{ "%.2f"|format(product.price) }} €</span>
+          <form action="{{ url_for('add_to_cart', pid=product.id) }}" method="post" style="display:inline">
+            <input type="hidden" name="quantity" value="1">
+            <button type="submit" class="add-to-cart-btn" title="Ajouter au panier">
+              <i class="fas fa-cart-plus"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- BANNIÈRE PROMO -->
+<section class="promo-banner">
+  <div class="promo-content">
+    <div class="promo-text">
+      <h2>🔥 Soldes Running</h2>
+      <p>Jusqu'à -40% sur les chaussures de course — Offre limitée</p>
+      <a href="{{ url_for('products', category=2) }}" class="btn btn-primary">Profiter de l'offre</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

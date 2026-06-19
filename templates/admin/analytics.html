@@ -1,0 +1,80 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Analytics — ABR_STORE Admin{% endblock %}
+{% block page_title %}Data Analytics & Rapports{% endblock %}
+
+{% block content %}
+
+<!-- STATS MENSUELLES -->
+<div class="analytics-section">
+  <h2 class="analytics-title"><i class="fas fa-table"></i> Statistiques Mensuelles</h2>
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr><th>Mois</th><th>Commandes</th><th>Unités vendues</th><th>CA (€)</th><th>Panier moyen (€)</th></tr>
+      </thead>
+      <tbody>
+        {% for row in monthly_stats %}
+        <tr>
+          <td><strong>{{ row.month }}</strong></td>
+          <td>{{ row.orders }}</td>
+          <td>{{ row.units }}</td>
+          <td><span class="price-badge">{{ "%.2f"|format(row.revenue) }} €</span></td>
+          <td>{{ "%.2f"|format(row.avg_order) }} €</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- GRAPHIQUES -->
+<div class="charts-grid">
+
+  <div class="chart-card chart-wide">
+    <div class="chart-header">
+      <h3><i class="fas fa-bar-chart"></i> Ventes Quotidiennes — 30 derniers jours</h3>
+      <span class="chart-badge">Histogramme</span>
+    </div>
+    <img src="data:image/png;base64,{{ charts.sales }}" alt="Ventes quotidiennes" class="chart-img">
+  </div>
+
+  <div class="chart-card chart-wide">
+    <div class="chart-header">
+      <h3><i class="fas fa-line-chart"></i> Évolution du Chiffre d'Affaires</h3>
+      <span class="chart-badge">Courbe</span>
+    </div>
+    <img src="data:image/png;base64,{{ charts.revenue }}" alt="CA mensuel" class="chart-img">
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-header">
+      <h3><i class="fas fa-pie-chart"></i> Répartition par Catégorie</h3>
+      <span class="chart-badge">Diagramme circulaire</span>
+    </div>
+    <img src="data:image/png;base64,{{ charts.category_pie }}" alt="Catégories" class="chart-img">
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-header">
+      <h3><i class="fas fa-trophy"></i> Top 10 Produits</h3>
+      <span class="chart-badge">Barres horizontales</span>
+    </div>
+    <img src="data:image/png;base64,{{ charts.top_products }}" alt="Top produits" class="chart-img">
+  </div>
+
+  <div class="chart-card chart-wide">
+    <div class="chart-header">
+      <h3><i class="fas fa-th"></i> Heatmap Comportement d'Achat</h3>
+      <span class="chart-badge">Heatmap</span>
+    </div>
+    <img src="data:image/png;base64,{{ charts.heatmap }}" alt="Heatmap" class="chart-img">
+  </div>
+
+</div>
+
+<div class="analytics-note">
+  <i class="fas fa-info-circle"></i>
+  Les données affichées couvrent les 90 derniers jours. Les analyses sont générées avec <strong>Pandas</strong>, <strong>NumPy</strong>, <strong>Matplotlib</strong> et <strong>Seaborn</strong>.
+</div>
+
+{% endblock %}

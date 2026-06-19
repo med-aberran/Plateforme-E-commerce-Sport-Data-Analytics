@@ -1,0 +1,89 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Dashboard — ABR_STORE Admin{% endblock %}
+{% block page_title %}Tableau de Bord{% endblock %}
+
+{% block content %}
+<!-- KPI CARDS -->
+<div class="kpi-grid">
+  <div class="kpi-card kpi-revenue">
+    <div class="kpi-icon"><i class="fas fa-euro-sign"></i></div>
+    <div class="kpi-data">
+      <div class="kpi-value">{{ "%.0f"|format(stats.total_revenue) }} €</div>
+      <div class="kpi-label">CA Total (90 jours)</div>
+    </div>
+    <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> +12%</div>
+  </div>
+  <div class="kpi-card kpi-orders">
+    <div class="kpi-icon"><i class="fas fa-shopping-bag"></i></div>
+    <div class="kpi-data">
+      <div class="kpi-value">{{ stats.total_orders }}</div>
+      <div class="kpi-label">Commandes (90j)</div>
+    </div>
+    <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> +8%</div>
+  </div>
+  <div class="kpi-card kpi-monthly">
+    <div class="kpi-icon"><i class="fas fa-calendar-alt"></i></div>
+    <div class="kpi-data">
+      <div class="kpi-value">{{ "%.0f"|format(stats.monthly_revenue) }} €</div>
+      <div class="kpi-label">CA ce mois</div>
+    </div>
+    <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> +5%</div>
+  </div>
+  <div class="kpi-card kpi-avg">
+    <div class="kpi-icon"><i class="fas fa-receipt"></i></div>
+    <div class="kpi-data">
+      <div class="kpi-value">{{ "%.2f"|format(stats.avg_order_value) }} €</div>
+      <div class="kpi-label">Panier moyen</div>
+    </div>
+    <div class="kpi-trend up"><i class="fas fa-arrow-up"></i> +3%</div>
+  </div>
+  <div class="kpi-card kpi-products">
+    <div class="kpi-icon"><i class="fas fa-boxes"></i></div>
+    <div class="kpi-data">
+      <div class="kpi-value">{{ stats.total_products_sold }}</div>
+      <div class="kpi-label">Unités vendues</div>
+    </div>
+    <div class="kpi-trend"><i class="fas fa-minus"></i> stable</div>
+  </div>
+  <div class="kpi-card kpi-best">
+    <div class="kpi-icon"><i class="fas fa-trophy"></i></div>
+    <div class="kpi-data">
+      <div class="kpi-value kpi-text">{{ stats.best_category }}</div>
+      <div class="kpi-label">Meilleure catégorie</div>
+    </div>
+  </div>
+</div>
+
+<!-- QUICK ACTIONS -->
+<div class="quick-actions">
+  <a href="{{ url_for('admin_add_product') }}" class="quick-action">
+    <i class="fas fa-plus-circle"></i> Ajouter produit
+  </a>
+  <a href="{{ url_for('admin_orders') }}" class="quick-action">
+    <i class="fas fa-shipping-fast"></i> Voir commandes
+  </a>
+  <a href="{{ url_for('admin_analytics') }}" class="quick-action">
+    <i class="fas fa-chart-line"></i> Analyses complètes
+  </a>
+  <a href="{{ url_for('admin_categories') }}" class="quick-action">
+    <i class="fas fa-folder-plus"></i> Gérer catégories
+  </a>
+</div>
+
+<!-- INFOS RAPIDES -->
+<div class="dashboard-grid">
+  <div class="dash-card">
+    <h3><i class="fas fa-star"></i> Meilleur produit</h3>
+    <p class="dash-highlight">{{ stats.best_product }}</p>
+  </div>
+  <div class="dash-card">
+    <h3><i class="fas fa-calendar-day"></i> Commandes aujourd'hui</h3>
+    <p class="dash-highlight">{{ stats.today_orders }}</p>
+  </div>
+  <div class="dash-card">
+    <h3><i class="fas fa-chart-pie"></i> Analytics</h3>
+    <p>Accédez aux graphiques détaillés</p>
+    <a href="{{ url_for('admin_analytics') }}" class="btn btn-primary btn-sm mt-2">Voir les analyses</a>
+  </div>
+</div>
+{% endblock %}

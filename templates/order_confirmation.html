@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Commande confirmée — ABR_STORE{% endblock %}
+{% block content %}
+<div class="confirmation-page">
+  <div class="confirmation-card">
+    <div class="confirmation-icon">✅</div>
+    <h1>Commande confirmée !</h1>
+    <p class="order-ref">Commande #{{ order['id'] }}</p>
+    <p>Merci pour votre achat. Vous recevrez un email de confirmation.</p>
+    <div class="order-details">
+      <div class="order-detail-row"><span>Date :</span><span>{{ order['created_at'][:16]|replace('T',' ') }}</span></div>
+      <div class="order-detail-row"><span>Montant total :</span><span><strong>{{ "%.2f"|format(order['total_amount']) }} €</strong></span></div>
+      <div class="order-detail-row"><span>Statut :</span><span class="status-badge status-{{ order['status'] }}">{{ order['status'] }}</span></div>
+    </div>
+    <div class="order-items-preview">
+      {% for item in items %}
+      <div class="order-item-line">
+        <span>{{ item['p_name'] }}</span>
+        <span>× {{ item['quantity'] }}</span>
+        <span>{{ "%.2f"|format(item['price'] * item['quantity']) }} €</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="confirmation-actions">
+      <a href="{{ url_for('my_orders') }}" class="btn btn-primary">Voir mes commandes</a>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Retour à l'accueil</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

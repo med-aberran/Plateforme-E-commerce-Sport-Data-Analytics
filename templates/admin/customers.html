@@ -1,0 +1,27 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Clients — Admin{% endblock %}
+{% block page_title %}Gestion des Clients{% endblock %}
+
+{% block content %}
+<div class="admin-toolbar">
+  <span class="total-badge">{{ users|length }} client(s)</span>
+</div>
+<div class="admin-table-wrap">
+  <table class="admin-table">
+    <thead>
+      <tr><th>ID</th><th>Nom</th><th>Email</th><th>Inscrit le</th><th>Commandes</th></tr>
+    </thead>
+    <tbody>
+      {% for user in users %}
+      <tr>
+        <td>#{{ user.id }}</td>
+        <td><i class="fas fa-user-circle"></i> {{ user.username }}</td>
+        <td>{{ user.email }}</td>
+        <td>{{ user.created_at[:10] if user.created_at else '—' }}</td>
+        <td><span class="items-count">{{ user.orders|length }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
